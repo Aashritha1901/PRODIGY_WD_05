@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>City Weather Report</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: linear-gradient(135deg, #74ebd5, #ACB6E5);
+        color: #333;
+        text-align: center;
+        padding: 20px;
+    }
+    h1 {
+        color: #fff;
+        margin-bottom: 10px;
+    }
+    h2 {
+        margin-top: 0;
+        color: #3498db;
+    }
+    .weather-box {
+        background: #fff;
+        padding: 20px;
+        margin-top: 20px;
+        border-radius: 10px;
+        max-width: 400px;
+        margin-left: auto;
+        margin-right: auto;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    }
+    input {
+        padding: 10px;
+        width: 200px;
+        border-radius: 5px;
+        border: 1px solid #ccc;
+    }
+    button {
+        padding: 10px 15px;
+        border: none;
+        border-radius: 5px;
+        background: #3498db;
+        color: #fff;
+        margin-left: 10px;
+        cursor: pointer;
+    }
+    button:hover {
+        background: #2980b9;
+    }
+    .info {
+        margin-top: 10px;
+        font-size: 18px;
+    }
+    .report-title {
+        font-size: 22px;
+        font-weight: bold;
+        margin-bottom: 10px;
+        color: #2c3e50;
+        text-decoration: underline;
+    }
+</style>
+</head>
+<body>
+    <h1>Weather App</h1>
+    <input type="text" id="cityInput" placeholder="Enter city name">
+    <button onclick="getWeather()">Get Weather</button>
+
+    <div class="weather-box" id="weatherBox">
+        <div class="report-title">City Weather Report</div>
+        <h2>London</h2>
+        <p class="info">Loading weather data...</p>
+    </div>
+
+<script>
+    const apiKey = "YOUR_API_KEY"; // Replace with your OpenWeatherMap API key
+    const weatherBox = document.getElementById('weatherBox');
+    let lastWeatherHTML = weatherBox.innerHTML;
+
+    window.onload = function() {
+        fetchWeather("London"); // Default city example
+    };
+
+    function getWeather() {
+        const city = document.getElementById('cityInput').value.trim();
+        if (city) {
+            fetchWeather(city);
+        }
+    }
+
+    function fetchWeather(city) {
+        weatherBox.querySelector('.info').textContent = "Loading weather data...";
+        const url = `https://api.openweathermap.org/data/2.5/weather?q=${encodeURIComponent(city)}&appid=${apiKey}&units=metric`;
+
+        fetch(url)
+        .then(response => response.json())
+        .then(data => {
+            if (data.cod === 200) {
+                const html = `
+                    <div class="report-title">City Weather Report</div>
+                    <h2>${data.name}, ${data.sys.country}</h2>
+                    <p class="info">Temperature: ${data.main.temp}°C</p>
+                    <p class="info">Condition: ${data.weather[0].description}</p>
+                    <p class="info">Humidity: ${data.main.humidity}%</p>
+                    <p class="info">Wind Speed: ${data.wind.speed} m/s</p>
+                `;
+                weatherBox.innerHTML = html;
+                lastWeatherHTML = html;
+            } else {
+                console.warn("Invalid city:", data);
+                weatherBox.innerHTML = lastWeatherHTML;
+            }
+        })
+        .catch(error => {
+            console.error("Error fetching data:", error);
+            weatherBox.innerHTML = lastWeatherHTML;
+        });
+    }
+</script>
+</body>
+</html>
